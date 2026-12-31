@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "esbuild source/main.jsx --bundle --external:./room.js --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name] --outfile=app.js && esbuild source/room.js --bundle --format=esm --minify --outfile=room.js"
+    "build": "esbuild source/main.jsx --bundle --external:*.webp --external:./room.js --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name] --outfile=app.js && esbuild source/room.js --bundle --format=esm --minify --outfile=room.js"
   },
   "dependencies": {
     "react": "19.3.1",

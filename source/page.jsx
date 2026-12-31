@@ -1,4 +1,4 @@
-import Engraving from "./Engraving";
+import { Cover, Manager, Planner, Calendar } from "./Experience";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ShoppingBag,
@@ -24,10 +24,6 @@ import {
   Flame,
 } from "lucide-react";
 import { initial as data, price, money, mapURL, call } from "./catalog";
-const items = data.items.filter((x) => x.active),
-  featured = ["boat", "kebab", "salmon", "khinkali", "greek"].map((id) =>
-    items.find((x) => x.id === id),
-  );
 const portion = (d) =>
   typeof d.weight === "number"
     ? d.weight === 1000
@@ -114,7 +110,7 @@ function Hall({ table, pick, guests }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         obs.disconnect();
-        const modelURL = "./room.js?v=6";
+        const modelURL = "./room.js?v=7";
         import(modelURL)
           .then((m) => {
             if (off) return;
@@ -165,8 +161,7 @@ function Hall({ table, pick, guests }) {
   );
 }
 export default function Home() {
-  const [slide, S] = useState(0),
-    [cart, C] = useState(() => read("bag", {})),
+  const [cart, C] = useState(() => read("bag", {})),
     [likes, L] = useState(() => read("hearts", [])),
     [panel, P] = useState(""),
     [dish, D] = useState(null),
@@ -188,10 +183,42 @@ export default function Home() {
     [when, W] = useState("Как можно скорее"),
     [error, E] = useState(""),
     [notice, N] = useState("");
-  const hero = featured[slide],
-    swipe = useRef(),
-    timer = useRef(),
+  const [attach, bind] = useState(false);
+  const timer = useRef(),
     bar = useRef();
+  const [mods, change] = useState(() => read("mods", {})),
+    [records, update] = useState(() => read("log", [])),
+    [focus, Hl] = useState(null);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("cafe5-log", JSON.stringify(records));
+      sessionStorage.setItem("cafe5-mods", JSON.stringify(mods));
+    } catch {}
+  }, [records, mods]);
+  const all = data.items
+      .filter((x) => x.active)
+      .map((x) => ({ ...x, ...mods[x.id] })),
+    items = all.filter((x) => !x.stop);
+  function edit(id, diff) {
+    change((old) => ({ ...old, [id]: { ...old[id], ...diff } }));
+    if (diff.stop) C((old) => ({ ...old, [id]: 0 }));
+  }
+  function apply(lines, n, k) {
+    const next = { ...cart };
+    for (const { d, count } of lines) {
+      if ((next[d.id] || 0) + count > 20) {
+        E("В корзине можно оставить до 20 порций одного блюда.");
+        return;
+      }
+      next[d.id] = (next[d.id] || 0) + count;
+    }
+    C(next);
+    G(n);
+    R(tables.findIndex((x) => x[1] >= n));
+    U(k !== 4);
+    E("");
+    P("cart");
+  }
   const bag = items.filter((d) => cart[d.id] > 0),
     qty = bag.reduce((s, d) => s + cart[d.id], 0),
     subtotal = bag.reduce((s, d) => s + price(d) * cart[d.id], 0);
@@ -254,7 +281,7 @@ export default function Home() {
         ?.scrollIntoView({ behavior: "instant" });
     return () => io.disconnect();
   }, []);
-  const changeSlide = (i) => S((i + featured.length) % featured.length);
+
   function add(d, diff = 1) {
     let next = Math.max(0, Math.min(20, (cart[d.id] || 0) + diff));
     C({ ...cart, [d.id]: next });
@@ -422,20 +449,28 @@ export default function Home() {
       </div>
     );
   }
-  async function checkout() {
+  function checkout() {
     try {
-      const r = await call("order", {
-        lines: bag.map((d) => ({ id: d.id, n: cart[d.id] })),
-      });
-      J(
+      const r = { total: subtotal };
+      const title =
         (pickup ? "Самовывоз" : "Доставка · " + distance) +
-          " · " +
-          money(r.total + fee(r.total)) +
-          " · " +
-          when +
-          " · " +
-          payment,
-      );
+        " · " +
+        money(r.total + fee(r.total)) +
+        " · " +
+        when +
+        " · " +
+        payment;
+      J(title);
+      update([
+        {
+          title,
+          kind: 0,
+          status: "Новый",
+          sum: subtotal + fee(subtotal),
+          lines: bag.map((d) => [d.name, cart[d.id], price(d) * cart[d.id]]),
+        },
+        ...records,
+      ]);
       C({});
       P("ok");
     } catch (e) {
@@ -444,102 +479,14 @@ export default function Home() {
   }
   return (
     <div id="home">
-      <header>
-        <div className="wrap between">
-          <Logo />
-          <nav>{links}</nav>
-          <div className="row">
-            <button
-              className="bag"
-              aria-label={"Корзина, " + qty}
-              onClick={() => P("cart")}
-            >
-              <ShoppingBag /> {qty ? money(subtotal) : "Корзина"}{" "}
-              <span key={qty}>{qty}</span>
-            </button>
-            <button
-              className="burger"
-              aria-label="Навигация"
-              onClick={() => P("nav")}
-            >
-              <Menu />
-            </button>
-          </div>
-        </div>
-      </header>
       <main>
-        <section
-          className="hero"
-          onTouchStart={(e) => (swipe.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            let dx = e.changedTouches[0].clientX - swipe.current;
-            if (Math.abs(dx) > 60) changeSlide(slide + (dx < 0 ? 1 : -1));
-          }}
-        >
-          <div className="visual" key={hero.id}>
-            <img
-              src={slide ? hero.image : "./hero.webp"}
-              alt={hero.name}
-              fetchPriority="high"
-            />
-          </div>
-          <Engraving />
-          <div className="wrap heroInner">
-            <div className="intro">
-              <div className="label">Кафе в Давыдово</div>
-              <h1>Вершина</h1>
-              <p>
-                Грузинские хинкали, хачапури
-                <br />и горячие блюда с мангала
-              </p>
-              <div className="row">
-                <a className="btn" href="#menu">
-                  Смотреть меню <ArrowRight />
-                </a>
-                <a className="ghost" href="#hall">
-                  Выбрать столик
-                </a>
-              </div>
-            </div>
-            <div className="heroBottom between">
-              <div className="row paging">
-                <button
-                  className="circle"
-                  aria-label="Назад"
-                  onClick={() => changeSlide(slide - 1)}
-                >
-                  <ArrowLeft />
-                </button>
-                <span>0{slide + 1}</span>
-                <div className="track">
-                  <i
-                    style={{ transform: "translateX(" + slide * 100 + "%)" }}
-                  />
-                </div>
-                <span>05</span>
-                <button
-                  className="circle"
-                  aria-label="Вперёд"
-                  onClick={() => changeSlide(slide + 1)}
-                >
-                  <ArrowRight />
-                </button>
-              </div>
-              <div className="row heroDish" key={slide}>
-                <button onClick={() => open(hero)}>
-                  <strong>{hero.name}</strong>
-                  <small>
-                    {portion(hero)} · {money(hero.price)}
-                  </small>
-                </button>
-                {buy(hero)}
-              </div>
-            </div>
-          </div>
-        </section>
+        <Cover plan={() => P("plan")} />
         <section className="wrap section" id="menu">
           <div className="between title">
             <h2>Меню</h2>
+            <button className="planLink" onClick={() => P("plan")}>
+              Собрать вечер ↗
+            </button>
             <div className="row tools">
               <label className="search">
                 <Search />
@@ -621,40 +568,63 @@ export default function Home() {
               <option value="high">Сначала дороже</option>
             </select>
           </div>
-          <div className="grid" key={cat + term + sort + favorites}>
-            {list.slice(0, limit).map((d, i) => (
-              <article
-                key={d.id}
-                className={d.image ? "card" : "compact"}
-                style={{ "--delay": (i % 6) * 42 + "ms" }}
-              >
-                {d.image && (
-                  <button className="picture" onClick={() => open(d)}>
-                    <img
-                      loading="lazy"
-                      src={d.id === "boat" ? "./hero.webp" : d.image}
-                      alt={d.name}
-                    />
+          <div className="book">
+            {(() => {
+              const d =
+                list.slice(0, limit).find((x) => x.id === focus) || list[0];
+              return (
+                d && (
+                  <button className="portrait" onClick={() => open(d)}>
+                    {d.image && (
+                      <img
+                        key={d.id}
+                        src={d.id === "boat" ? "./hero.webp" : d.image}
+                        alt=""
+                      />
+                    )}
+                    <div key={"f" + d.id}>
+                      <small>{d.category}</small>
+                      <strong>{d.name}</strong>
+                      <span>
+                        {portion(d)} · {money(price(d))} ↗
+                      </span>
+                    </div>
                   </button>
-                )}
-                <div className="info">
-                  <div className="between">
-                    <small>
-                      {d.category} · {portion(d)}
-                    </small>
-                    {heart(d)}
-                  </div>
-                  <button className="dishName" onClick={() => open(d)}>
-                    {d.name}
+                )
+              );
+            })()}
+            <div className="entries">
+              {list.slice(0, limit).map((d, i) => (
+                <article
+                  key={d.id}
+                  onMouseEnter={() => Hl(d.id)}
+                  onFocus={() => Hl(d.id)}
+                  style={{ animationDelay: (i % 6) * 28 + "ms" }}
+                >
+                  <button
+                    className="entry"
+                    onClick={() => {
+                      Hl(d.id);
+                      open(d);
+                    }}
+                  >
+                    {d.image && <img loading="lazy" src={d.image} alt="" />}
+                    <div>
+                      <strong className="dishName">{d.name}</strong>
+                      <small>
+                        {portion(d)}
+                        {d.desc !== d.category ? " · " + d.desc : ""}
+                      </small>
+                    </div>
                   </button>
-                  <p>{d.desc === d.category ? "" : d.desc}</p>
-                  <div className="between">
+                  <div className="pay">
                     <b>{money(price(d))}</b>
+                    {heart(d)}
                     {buy(d)}
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
           {!list.length && (
             <p>
@@ -705,19 +675,56 @@ export default function Home() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                J(
+                const slot = [day, time, table].join("/");
+                if (
+                  records.some(
+                    (r) => r.slot === slot && r.status !== "Отменена",
+                  )
+                ) {
+                  E(
+                    "Этот столик уже выбран в демо. Измените время или номер стола.",
+                  );
+                  return;
+                }
+                const title =
                   "Стол № " +
-                    (table + 1) +
-                    " · " +
-                    people +
-                    " чел. · " +
-                    day.split("-").reverse().join(".") +
-                    " в " +
-                    time,
-                );
+                  (table + 1) +
+                  " · " +
+                  people +
+                  " чел. · " +
+                  day.split("-").reverse().join(".") +
+                  " в " +
+                  time;
+                const combined = attach && qty > 0;
+                const summary =
+                  title + (combined ? " · Предзаказ " + money(subtotal) : "");
+                E("");
+                J(summary);
+                update([
+                  {
+                    title: summary,
+                    slot,
+                    kind: 1,
+                    status: "Новая",
+                    sum: combined ? subtotal : 0,
+                    lines: combined
+                      ? bag.map((d) => [
+                          d.name,
+                          cart[d.id],
+                          price(d) * cart[d.id],
+                        ])
+                      : undefined,
+                  },
+                  ...records,
+                ]);
+                if (combined) {
+                  C({});
+                  bind(false);
+                }
                 P("ok");
               }}
             >
+              <Calendar day={day} Y={Y} min={today()} />
               <div className="dateRow">
                 <label>
                   Дата
@@ -773,8 +780,22 @@ export default function Home() {
               <small>
                 Схема, время и места условные. Бронь в кафе не создаётся.
               </small>
+              {qty > 0 && (
+                <button
+                  type="button"
+                  className="linkOrder"
+                  aria-pressed={attach}
+                  onClick={() => bind(!attach)}
+                >
+                  {attach
+                    ? "✓ Блюда добавлены к брони"
+                    : "Добавить корзину к брони"}{" "}
+                  · {money(subtotal)}
+                </button>
+              )}
+              {error && !panel && <p role="alert">{error}</p>}
               <button className="btn wide">
-                Проверить выбор · № {table + 1}
+                Тестовая бронь · № {table + 1}
               </button>
             </form>
           </div>
@@ -811,10 +832,15 @@ export default function Home() {
             {data.address} ↗
           </a>
           <a href="tel:+74964175500">{data.phone}</a>
-          <small>Демо · YAR Studio</small>
+          <button className="textlink" onClick={() => P("manager")}>
+            Панель кафе · демо
+          </button>
         </div>
       </footer>
       <div className="dock">
+        <a href="#home" aria-label="Главная" className="start">
+          Вершина
+        </a>
         <a href="#menu">
           <Utensils />
           Меню
@@ -827,9 +853,13 @@ export default function Home() {
           <CalendarDays />
           Столики
         </a>
-        <button onClick={() => P("cart")}>
+        <button className="cartBtn" onClick={() => P("cart")}>
           <ShoppingBag />
           {qty ? money(subtotal) : "Корзина"}
+        </button>
+        <button className="extra" aria-label="Ещё" onClick={() => P("nav")}>
+          <Menu />
+          Ещё
         </button>
       </div>
       {notice && !panel && (
@@ -838,8 +868,41 @@ export default function Home() {
         </div>
       )}
       {panel && (
-        <Modal close={close}>
-          {panel === "nav" && <div className="mobileLinks">{links}</div>}
+        <Modal key={panel} close={close}>
+          {panel === "manager" && (
+            <Manager
+              initialTab={records[0]?.kind || 0}
+              all={all}
+              records={records}
+              edit={edit}
+              update={update}
+              reset={() => {
+                if (
+                  confirm("Очистить тестовые записи, изменения меню и корзину?")
+                ) {
+                  update([]);
+                  change({});
+                  C({});
+                  close();
+                }
+              }}
+            />
+          )}
+          {panel === "plan" && <Planner items={items} apply={apply} />}
+          {panel === "nav" && (
+            <div className="mobileLinks">
+              <a href="#home" onClick={close}>
+                Главная
+              </a>
+              {links}
+              <button className="btn wide" onClick={() => P("plan")}>
+                Собрать вечер
+              </button>
+              <button className="ghost wide" onClick={() => P("manager")}>
+                Панель кафе · демо
+              </button>
+            </div>
+          )}
           {panel === "dish" && (
             <>
               {dish.image && (
@@ -883,6 +946,16 @@ export default function Home() {
                       {buy(d)}
                     </div>
                   ))}
+                  <a
+                    className="textlink"
+                    href="#hall"
+                    onClick={() => {
+                      bind(true);
+                      close();
+                    }}
+                  >
+                    К столику вместо доставки ↗
+                  </a>
                   {delivery(subtotal, false)}
                   <label>
                     Время получения
@@ -919,9 +992,13 @@ export default function Home() {
               <h3>Ваш выбор</h3>
               <p>{result}</p>
               <small>
-                Демонстрация завершена. В кафе ничего не отправлено.
+                Запись появилась в демопанели этой вкладки. В кафе ничего не
+                отправлено.
               </small>
-              <button className="btn wide" onClick={close}>
+              <button className="btn wide" onClick={() => P("manager")}>
+                Панель кафе
+              </button>
+              <button className="ghost wide" onClick={close}>
                 Готово
               </button>
             </>
