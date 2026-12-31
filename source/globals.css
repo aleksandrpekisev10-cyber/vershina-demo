@@ -945,3 +945,363 @@ body:has(dialog[open]) {
 .cats button {
   flex: none;
 }
+:root {
+  --bg: #faf6ed;
+  --fg: #30251e;
+  --dim: #695c51;
+  --line: #68433438;
+  --gold: #872638;
+  --alt: #eee4d3;
+  color-scheme: light;
+}
+header,
+.dock,
+dialog,
+.close {
+  background: var(--bg);
+  color: var(--fg);
+}
+.brand,
+.intro,
+h2,
+.heroDish strong,
+.dishName {
+  color: var(--gold);
+}
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+header .wrap {
+  height: 74px;
+}
+.circle,
+.ghost,
+.bag {
+  border-color: var(--line);
+}
+.bag,
+.ghost,
+.btn,
+.switch button,
+.seats button,
+.picture,
+.paper,
+.roomPhoto,
+.viewer,
+.large,
+.search,
+.roomPhoto small {
+  border-radius: 3px;
+}
+.bag {
+  border: 0;
+  padding: 0;
+}
+.btn,
+.add,
+.bag span,
+.cats [aria-pressed="true"],
+.seats [aria-pressed="true"],
+.circle[aria-pressed="true"] {
+  color: var(--bg);
+}
+.btn:hover,
+.add:hover {
+  background: #591827;
+  color: white;
+}
+.btn,
+.ghost {
+  font-weight: 500;
+  min-height: 53px;
+  padding: 0 22px;
+}
+.hero .ghost {
+  background: transparent;
+  color: var(--gold);
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 0;
+}
+.hero {
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: 48% 52%;
+  grid-template-rows: minmax(412px, min(43vw, 65svh)) 96px;
+}
+.visual {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  inset: auto;
+  overflow: hidden;
+  z-index: 0;
+}
+.visual img {
+  object-position: 70% 50%;
+}
+.visual:after {
+  display: none;
+}
+.heroInner {
+  display: contents;
+}
+.intro {
+  grid-area: 1/1;
+  align-self: center;
+  justify-self: center;
+  text-align: center;
+  width: 100%;
+  padding-bottom: 2vw;
+  z-index: 1;
+}
+.intro .label {
+  justify-content: center;
+  letter-spacing: 0.25em;
+  font-size: 11px;
+  margin: 0;
+}
+.intro .label:before,
+.intro .label:after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+.intro h1 {
+  font-size: clamp(88px, 10.5vw, 220px);
+  margin: 18px 0 25px;
+  line-height: 0.96;
+  letter-spacing: -0.064em;
+  padding-right: 0.05em;
+}
+.intro p {
+  font: italic 500 clamp(23px, 2.1vw, 39px)/1.07 var(--type);
+  color: var(--fg);
+  margin: 0 0 36px;
+}
+.hero .intro .row {
+  justify-content: center;
+  position: static;
+  gap: 28px;
+}
+.etch {
+  grid-area: 1/1/3/2;
+  align-self: end;
+  width: 100%;
+  color: #894036;
+  pointer-events: none;
+}
+.heroBottom {
+  position: static;
+  grid-area: 2/2;
+  flex-direction: row-reverse;
+  padding: 0 2.4vw 0 0;
+  gap: 10px;
+}
+.heroDish {
+  gap: 14px;
+  flex-direction: row-reverse;
+}
+.heroDish button {
+  text-align: left;
+}
+.heroDish small {
+  margin: 4px 0 0;
+  color: var(--dim);
+}
+.heroDish strong {
+  font-size: clamp(24px, 2vw, 40px);
+}
+.paging {
+  gap: 9px;
+}
+.track {
+  display: none;
+}
+.paging span:nth-of-type(2) {
+  color: var(--dim);
+}
+.paging span:nth-of-type(2):before {
+  content: "/";
+  margin-right: 8px;
+}
+.paging .circle {
+  width: 44px;
+  min-height: 44px;
+}
+#menu {
+  padding-top: 48px;
+}
+.title h2 {
+  font-style: italic;
+}
+.cats {
+  gap: clamp(16px, 1.9vw, 38px);
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.cats button,
+.cats [aria-pressed="true"] {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--dim);
+  padding: 0 0 10px;
+  font-size: 15px;
+}
+.cats [aria-pressed="true"],
+.cats button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.grid {
+  gap: 46px 2.6vw;
+}
+.info {
+  padding: 10px 0 0;
+}
+.info .between:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.info b {
+  font-size: 18px;
+}
+.info .add {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--gold);
+  width: 44px;
+  min-height: 44px;
+}
+.info .add:hover {
+  background: var(--gold);
+  color: white;
+}
+.compact .info .between:last-child {
+  border: 0;
+  padding: 0;
+}
+.compact .info p:empty {
+  margin: 4px;
+}
+.paper,
+.viewer {
+  background: #f1e9db;
+  --gold: #872638;
+}
+.roomPhoto small {
+  color: white;
+}
+.dock {
+  color: var(--gold);
+}
+@media (max-width: 1024px) {
+  .hero .intro .row {
+    gap: 18px;
+  }
+  .intro h1 {
+    font-size: 10.7vw;
+  }
+  .heroBottom {
+    padding-right: 10px;
+  }
+  .paging span {
+    display: none;
+  }
+  .heroDish {
+    gap: 9px;
+  }
+  .heroDish strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 760px) {
+  header .wrap {
+    height: 58px;
+  }
+  .hero {
+    grid-template-columns: 100%;
+    grid-template-rows: auto clamp(200px, 63vw, 350px) 78px;
+  }
+  .intro {
+    padding: 27px 0 19px;
+  }
+  .intro .label {
+    font-size: 9px;
+  }
+  .intro h1 {
+    font-size: clamp(72px, 21vw, 116px);
+    margin: 9px 0 14px;
+  }
+  .intro p {
+    font-size: 21px;
+    margin: 0 0 18px;
+  }
+  .hero .intro .row {
+    gap: 22px;
+  }
+  .hero .btn {
+    min-height: 46px;
+    padding: 0 14px;
+  }
+  .etch {
+    grid-area: 1/1;
+    width: 100%;
+    height: auto;
+    position: relative;
+    opacity: 0.48;
+    clip-path: inset(0 0 0 0);
+    mask-image: linear-gradient(to right, #000, transparent 23% 77%, #000);
+  }
+  .visual {
+    grid-area: 2/1;
+  }
+  .heroBottom {
+    grid-area: 3/1;
+    padding: 0 4vw;
+  }
+  .heroDish {
+    width: auto;
+    justify-content: start;
+    flex-direction: row-reverse;
+  }
+  .heroDish .add {
+    width: 42px;
+    min-height: 42px;
+  }
+  .heroDish strong {
+    font-size: clamp(20px, 5.7vw, 29px);
+    line-height: 1.04;
+    display: block;
+  }
+  .heroDish small {
+    font-size: 12px;
+  }
+  .paging {
+    gap: 4px;
+  }
+  .paging .circle {
+    width: 39px;
+    min-height: 39px;
+  }
+  .grid {
+    gap: 30px 16px;
+  }
+  #menu {
+    padding-top: 32px;
+  }
+  .cats {
+    gap: 20px;
+  }
+}
+.etch{height:auto;opacity:.8}
+@media(min-width:761px){.hero{grid-template-rows:max(418px,min(43vw,65svh),36vw) 96px}.intro{padding-bottom:4vw}.etch{max-height:calc(10vw + 10px)}}
+@media(max-width:760px){.intro{padding-bottom:min(calc(25vw + 14px),124px)}.etch{mask-image:none;opacity:.78;max-height:105px}}
+@media(min-width:1000px){.heroBottom{padding-left:2vw}}

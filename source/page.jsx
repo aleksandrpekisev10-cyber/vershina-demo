@@ -1,3 +1,4 @@
+import Engraving from "./Engraving";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ShoppingBag,
@@ -113,7 +114,7 @@ function Hall({ table, pick, guests }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         obs.disconnect();
-        const modelURL = "./room.js?v=5";
+        const modelURL = "./room.js?v=6";
         import(modelURL)
           .then((m) => {
             if (off) return;
@@ -198,6 +199,23 @@ export default function Home() {
     fee = (sum) => (pickup || sum >= threshold ? 0 : cost),
     amount = useBag ? subtotal : Number(sample) || 0;
   const clean = (s) => s.toLowerCase().replaceAll("ё", "е");
+  const rank = (d) => {
+    const i = [
+      "kebab",
+      "khinkali",
+      "greek",
+      "boat",
+      "salmon",
+      "pasta",
+      "soup",
+      "vegetables",
+      "margherita",
+      "megrel",
+      "pepperoni",
+      "four",
+    ].indexOf(d.id);
+    return i >= 0 ? i : d.image ? 20 : 30;
+  };
   const list = items
     .filter(
       (d) =>
@@ -212,7 +230,7 @@ export default function Home() {
         ? price(a) - price(b)
         : sort === "high"
           ? price(b) - price(a)
-          : Number(!!b.image) - Number(!!a.image),
+          : rank(a) - rank(b),
     );
   useEffect(() => {
     try {
@@ -465,21 +483,21 @@ export default function Home() {
               fetchPriority="high"
             />
           </div>
+          <Engraving />
           <div className="wrap heroInner">
             <div className="intro">
-              <div className="label">
-                <MapPin />
-                Кафе · Давыдово
-              </div>
-              <h1>
-                Вкус на <em>высоте</em>
-              </h1>
+              <div className="label">Кафе в Давыдово</div>
+              <h1>Вершина</h1>
+              <p>
+                Грузинские хинкали, хачапури
+                <br />и горячие блюда с мангала
+              </p>
               <div className="row">
                 <a className="btn" href="#menu">
-                  Открыть меню <ArrowRight />
+                  Смотреть меню <ArrowRight />
                 </a>
                 <a className="ghost" href="#hall">
-                  Выбрать стол
+                  Выбрать столик
                 </a>
               </div>
             </div>
@@ -521,9 +539,7 @@ export default function Home() {
         </section>
         <section className="wrap section" id="menu">
           <div className="between title">
-            <h2>
-              Меню <em>кафе</em>
-            </h2>
+            <h2>Меню</h2>
             <div className="row tools">
               <label className="search">
                 <Search />
@@ -614,7 +630,11 @@ export default function Home() {
               >
                 {d.image && (
                   <button className="picture" onClick={() => open(d)}>
-                    <img loading="lazy" src={d.image} alt={d.name} />
+                    <img
+                      loading="lazy"
+                      src={d.id === "boat" ? "./hero.webp" : d.image}
+                      alt={d.name}
+                    />
                   </button>
                 )}
                 <div className="info">

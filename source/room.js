@@ -7,7 +7,7 @@ export function mount(host, select) {
   r.shadowMap.type = T.PCFSoftShadowMap;
   let scene = new T.Scene(),
     camera = new T.OrthographicCamera(-7, 7, 7, -7, 0.1, 80),
-    sun = new T.DirectionalLight(0xffe6c1, 2.25);
+    sun = new T.DirectionalLight(0xfff7f0, 2.25);
   sun.position.set(6, 10, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -20,13 +20,13 @@ export function mount(host, select) {
     far: 30,
   });
   sun.shadow.normalBias = 0.02;
-  scene.add(sun, new T.HemisphereLight(0xfff1de, 0xd39872, 1.45));
+  scene.add(sun, new T.HemisphereLight(0xfff1de, 0xb6aaaa, 1.45));
   const box = new T.BoxGeometry(),
     cyl = new T.CylinderGeometry(0.5, 0.5, 1, 24),
     ball = new T.SphereGeometry(0.5, 8, 6),
     materials = new Map(),
-    oak = 0xba7850,
-    leather = 0x9b4726,
+    oak = 0x966b51,
+    leather = 0x672337,
     iron = 0x302523,
     gold = 0xd39b57,
     cream = 0xffebce;
@@ -52,7 +52,7 @@ export function mount(host, select) {
   room(iron, 0, -0.19, 0, 10.4, 0.28, 9.5);
   for (let j = 0; j < 26; j++)
     room(
-      [0xab7754, 0xb8815d, 0xc58b61, 0xaf7953][j % 4],
+      [0xa98970, 0xb19078, 0xb89780, 0xb0957d][j % 4],
       0,
       -0.055,
       j * 0.36 - 4.5,
@@ -62,7 +62,7 @@ export function mount(host, select) {
     );
   room(0x513627, 0, 1.55, -4.58, 10.25, 3.1, 0.18);
   for (let j = 0; j < 43; j++)
-    room(0x78503a, j * 0.24 - 5, 1.53, -4.44, 0.125, 3.04, 0.1);
+    room(0x523c33, j * 0.24 - 5, 1.53, -4.44, 0.125, 3.04, 0.1);
   room(iron, 0, 1.94, -4.31, 5.6, 1.75, 0.14);
   for (let i = 0; i < 8; i++) {
     let p = [
