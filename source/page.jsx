@@ -1,4 +1,4 @@
-import { Cover, Manager, Planner, Calendar } from "./Experience";
+import { Evening, Cover, Manager, Planner, Calendar } from "./Experience";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ShoppingBag,
@@ -110,7 +110,7 @@ function Hall({ table, pick, guests }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         obs.disconnect();
-        const modelURL = "./room.js?v=7";
+        const modelURL = "./room.js?v=8";
         import(modelURL)
           .then((m) => {
             if (off) return;
@@ -345,6 +345,7 @@ export default function Home() {
   }
   function reset() {
     K("Все");
+    Hl(null);
     F(false);
     T("");
     O("");
@@ -480,171 +481,189 @@ export default function Home() {
   return (
     <div id="home">
       <main>
-        <Cover plan={() => P("plan")} />
-        <section className="wrap section" id="menu">
-          <div className="between title">
-            <h2>Меню</h2>
-            <button className="planLink" onClick={() => P("plan")}>
-              Собрать вечер ↗
-            </button>
-            <div className="row tools">
-              <label className="search">
-                <Search />
-                <input
-                  placeholder="Найти блюдо"
-                  aria-label="Поиск"
-                  value={term}
-                  onChange={(e) => {
-                    T(e.target.value);
-                    M(12);
-                  }}
-                />
-                {term && (
-                  <button aria-label="Очистить" onClick={() => T("")}>
-                    <X />
-                  </button>
-                )}
-              </label>
-              <button
-                className="circle"
-                aria-label="Показать избранное"
-                aria-pressed={favorites}
-                onClick={() => {
-                  F(!favorites);
-                  K("Все");
-                  T("");
-                  M(12);
-                  bar.current.scrollLeft = 0;
-                }}
-              >
-                <Heart />
+        <Cover
+          browse={(i) => {
+            reset();
+            if (i != null) {
+              K(data.cats[i]);
+              requestAnimationFrame(() => {
+                const el = bar.current.children[i + 1];
+                bar.current.scrollLeft =
+                  el.offsetLeft - bar.current.offsetLeft - 16;
+              });
+            }
+          }}
+          cart={() => P("cart")}
+          nav={() => P("nav")}
+          qty={qty}
+        />
+        <div className="wine">
+          <section className="wrap section" id="menu">
+            <div className="between title">
+              <h2>Меню</h2>
+              <button className="planLink" onClick={() => P("plan")}>
+                Собрать вечер ↗
               </button>
-            </div>
-          </div>
-          <div className="cats" ref={bar}>
-            {["Все", ...data.cats].map((c, i) => (
-              <button
-                key={c}
-                aria-pressed={cat === c}
-                onClick={(e) => {
-                  K(c);
-                  M(12);
-                  e.currentTarget.scrollIntoView({
-                    behavior: "smooth",
-                    inline: "center",
-                    block: "nearest",
-                  });
-                }}
-              >
-                {
-                  [
-                    "Все блюда",
-                    "Горячие закуски",
-                    "Мангал",
-                    "Мясо",
-                    "Пицца",
-                    "Салаты",
-                    "Холодные закуски",
-                    "Супы",
-                    "Рыба",
-                    "Паста",
-                    "Фрукты",
-                  ][i]
-                }
-              </button>
-            ))}
-          </div>
-          <div className="between sort">
-            <small>
-              {favorites ? "Избранное" : "Блюд"} · {list.length}
-            </small>
-            <select
-              aria-label="Сортировка"
-              value={sort}
-              onChange={(e) => O(e.target.value)}
-            >
-              <option value="">По умолчанию</option>
-              <option value="low">Сначала дешевле</option>
-              <option value="high">Сначала дороже</option>
-            </select>
-          </div>
-          <div className="book">
-            {(() => {
-              const d =
-                list.slice(0, limit).find((x) => x.id === focus) || list[0];
-              return (
-                d && (
-                  <button className="portrait" onClick={() => open(d)}>
-                    {d.image && (
-                      <img
-                        key={d.id}
-                        src={d.id === "boat" ? "./hero.webp" : d.image}
-                        alt=""
-                      />
-                    )}
-                    <div key={"f" + d.id}>
-                      <small>{d.category}</small>
-                      <strong>{d.name}</strong>
-                      <span>
-                        {portion(d)} · {money(price(d))} ↗
-                      </span>
-                    </div>
-                  </button>
-                )
-              );
-            })()}
-            <div className="entries">
-              {list.slice(0, limit).map((d, i) => (
-                <article
-                  key={d.id}
-                  onMouseEnter={() => Hl(d.id)}
-                  onFocus={() => Hl(d.id)}
-                  style={{ animationDelay: (i % 6) * 28 + "ms" }}
-                >
-                  <button
-                    className="entry"
-                    onClick={() => {
-                      Hl(d.id);
-                      open(d);
+              <div className="row tools">
+                <label className="search">
+                  <Search />
+                  <input
+                    placeholder="Найти блюдо"
+                    aria-label="Поиск"
+                    value={term}
+                    onChange={(e) => {
+                      T(e.target.value);
+                      M(12);
                     }}
-                  >
-                    {d.image && <img loading="lazy" src={d.image} alt="" />}
-                    <div>
-                      <strong className="dishName">{d.name}</strong>
-                      <small>
-                        {portion(d)}
-                        {d.desc !== d.category ? " · " + d.desc : ""}
-                      </small>
-                    </div>
-                  </button>
-                  <div className="pay">
-                    <b>{money(price(d))}</b>
-                    {heart(d)}
-                    {buy(d)}
-                  </div>
-                </article>
+                  />
+                  {term && (
+                    <button aria-label="Очистить" onClick={() => T("")}>
+                      <X />
+                    </button>
+                  )}
+                </label>
+                <button
+                  className="circle"
+                  aria-label="Показать избранное"
+                  aria-pressed={favorites}
+                  onClick={() => {
+                    F(!favorites);
+                    K("Все");
+                    T("");
+                    M(12);
+                    bar.current.scrollLeft = 0;
+                  }}
+                >
+                  <Heart />
+                </button>
+              </div>
+            </div>
+            <div className="cats" ref={bar}>
+              {["Все", ...data.cats].map((c, i) => (
+                <button
+                  key={c}
+                  aria-pressed={cat === c}
+                  onClick={(e) => {
+                    K(c);
+                    M(12);
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      inline: "center",
+                      block: "nearest",
+                    });
+                  }}
+                >
+                  {
+                    [
+                      "Все блюда",
+                      "Горячие закуски",
+                      "Мангал",
+                      "Мясо",
+                      "Пицца",
+                      "Салаты",
+                      "Холодные закуски",
+                      "Супы",
+                      "Рыба",
+                      "Паста",
+                      "Фрукты",
+                    ][i]
+                  }
+                </button>
               ))}
             </div>
-          </div>
-          {!list.length && (
-            <p>
-              {favorites
-                ? "Сохраните блюда, нажав на сердечко."
-                : "Блюда не найдены."}{" "}
-              <button className="textlink" onClick={reset}>
-                Все блюда
+            <div className="between sort">
+              <small>
+                {favorites ? "Избранное" : "Блюд"} · {list.length}
+              </small>
+              <select
+                aria-label="Сортировка"
+                value={sort}
+                onChange={(e) => O(e.target.value)}
+              >
+                <option value="">По умолчанию</option>
+                <option value="low">Сначала дешевле</option>
+                <option value="high">Сначала дороже</option>
+              </select>
+            </div>
+            <div className="book">
+              {(() => {
+                const d =
+                  list.slice(0, limit).find((x) => x.id === focus) || list[0];
+                return (
+                  d && (
+                    <button className="portrait" onClick={() => open(d)}>
+                      {d.image && (
+                        <img
+                          key={d.id}
+                          src={d.id === "boat" ? "./hero.webp" : d.image}
+                          alt=""
+                        />
+                      )}
+                      <div key={"f" + d.id}>
+                        <small>{d.category}</small>
+                        <strong>{d.name}</strong>
+                        <span>
+                          {portion(d)} · {money(price(d))} ↗
+                        </span>
+                      </div>
+                    </button>
+                  )
+                );
+              })()}
+              <div className="entries" key={cat + term + sort + favorites}>
+                {list.slice(0, limit).map((d, i) => (
+                  <article
+                    key={d.id}
+                    onMouseEnter={() => {if(matchMedia("(hover:hover)").matches) Hl(d.id)}}
+                    onFocus={() => {if(innerWidth>760) Hl(d.id)}}
+                    style={{ animationDelay: (i % 6) * 28 + "ms" }}
+                  >
+                    <button
+                      className="entry"
+                      onClick={() => {
+                        Hl(d.id);
+                        open(d);
+                      }}
+                    >
+                      {d.image && <img loading="lazy" src={d.image} alt="" />}
+                      <div>
+                        <strong className="dishName">{d.name}</strong>
+                        <small>
+                          {portion(d)}
+                          {d.desc !== d.category ? " · " + d.desc : ""}
+                        </small>
+                      </div>
+                    </button>
+                    <div className="pay">
+                      <b>{money(price(d))}</b>
+                      {heart(d)}
+                      {buy(d)}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+            {!list.length && (
+              <p>
+                {favorites
+                  ? "Сохраните блюда, нажав на сердечко."
+                  : "Блюда не найдены."}{" "}
+                <button className="textlink" onClick={reset}>
+                  Все блюда
+                </button>
+              </p>
+            )}
+            {limit < list.length && (
+              <button className="ghost more" onClick={() => M(limit + 12)}>
+                Показать ещё {Math.min(12, list.length - limit)} <ChevronDown />
               </button>
-            </p>
-          )}
-          {limit < list.length && (
-            <button className="ghost more" onClick={() => M(limit + 12)}>
-              Показать ещё {Math.min(12, list.length - limit)} <ChevronDown />
-            </button>
-          )}
-          <small className="note">
-            Изображения для примера. Цены, наличие и состав уточняйте в кафе.
-          </small>
-        </section>
+            )}
+            <small className="note">
+              Изображения для примера. Цены, наличие и состав уточняйте в кафе.
+            </small>
+          </section>
+        </div>
+        <Evening plan={() => P("plan")} />
         <section className="split wrap section reveal" id="delivery">
           <div>
             <div className="label">
@@ -664,14 +683,19 @@ export default function Home() {
           <div className="paper">{delivery(amount, true)}</div>
         </section>
         <section className="wrap section reveal" id="hall">
-          <div className="label">
-            <CalendarDays /> Столики
-          </div>
-          <h2>
-            Выберите <em>место</em>
-          </h2>
           <div className="split">
-            <Hall table={table} pick={pick} guests={people} />
+            <div className="hallCopy">
+              <h2>
+                Выберите
+                <br />
+                <em>столик</em>
+              </h2>
+              <p>
+                Укажите число гостей и дату. Выберите стол на схеме или в
+                списке.
+              </p>
+              <Hall table={table} pick={pick} guests={people} />
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -724,45 +748,51 @@ export default function Home() {
                 P("ok");
               }}
             >
-              <Calendar day={day} Y={Y} min={today()} />
-              <div className="dateRow">
-                <label>
-                  Дата
-                  <input
-                    type="date"
-                    min={today()}
-                    value={day}
-                    onChange={(e) => Y(e.target.value)}
-                    required
-                  />
-                </label>
-                <label>
-                  Время
-                  <select value={time} onChange={(e) => H(e.target.value)}>
-                    {["13:00", "15:00", "17:00", "18:00", "19:00", "20:00"].map(
-                      (t) => (
-                        <option key={t}>{t}</option>
-                      ),
-                    )}
-                  </select>
-                </label>
+              <small>Количество гостей</small>
+              <div className="picks guests">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-pressed={people === i + 1}
+                    onClick={() => {
+                      G(i + 1);
+                      E("");
+                      if (tables[table][1] < i + 1)
+                        R(tables.findIndex((a) => a[1] >= i + 1));
+                    }}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
               </div>
-              <label>
-                Количество гостей
-                <select
-                  value={people}
-                  onChange={(e) => {
-                    let v = +e.target.value;
-                    G(v);
-                    if (tables[table][1] < v)
-                      R(tables.findIndex((a) => a[1] >= v));
-                  }}
-                >
-                  {Array.from({ length: 8 }, (_, i) => (
-                    <option key={i}>{i + 1}</option>
-                  ))}
-                </select>
-              </label>
+              <Calendar
+                day={day}
+                Y={(v) => {
+                  Y(v);
+                  E("");
+                }}
+                min={today()}
+              />
+              <small>Время</small>
+              <div className="picks hours">
+                {["13:00", "15:00", "17:00", "18:00", "19:00", "20:00"].map(
+                  (t) => (
+                    <button
+                      type="button"
+                      key={t}
+                      aria-pressed={time === t}
+                      onClick={() => {
+                        H(t);
+                        E("");
+                      }}
+                    >
+                      {t}
+                    </button>
+                  ),
+                )}
+              </div>
+              <small>Столик</small>
               <div className="seats">
                 {tables.map(([name, max], i) => (
                   <button
@@ -770,7 +800,10 @@ export default function Home() {
                     type="button"
                     disabled={max < people}
                     aria-pressed={table === i}
-                    onClick={() => pick(i)}
+                    onClick={() => {
+                      E("");
+                      pick(i);
+                    }}
                   >
                     № {i + 1} · {max} мест{max === 2 || max === 4 ? "а" : ""}
                     <small>{name}</small>
@@ -778,7 +811,8 @@ export default function Home() {
                 ))}
               </div>
               <small>
-                Схема, время и места условные. Бронь в кафе не создаётся.
+                Тестовая бронь. Схема и время условные, запрос в кафе не
+                отправляется.
               </small>
               {qty > 0 && (
                 <button
@@ -794,10 +828,53 @@ export default function Home() {
                 </button>
               )}
               {error && !panel && <p role="alert">{error}</p>}
-              <button className="btn wide">
-                Тестовая бронь · № {table + 1}
+              <button className="btn wide" aria-label="Создать тестовую бронь">
+                Бронь · № {table + 1} · {day.split("-").reverse().join(".")} ·{" "}
+                {time} →
               </button>
             </form>
+          </div>
+        </section>
+        <section className="wrap section faq">
+          <h2>
+            Перед <em>визитом</em>
+          </h2>
+          <div>
+            <details>
+              <summary>Как найти кафе?</summary>
+              <p>
+                Давыдово, Советская улица, 53А.{" "}
+                <a
+                  className="textlink"
+                  href={mapURL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Карта ↗
+                </a>
+              </p>
+            </details>
+            <details>
+              <summary>Как выбрать стол?</summary>
+              <p>
+                Укажите число гостей. На схеме можно повернуть зал и нажать на
+                подходящий стол. Для реальной брони позвоните в кафе.
+              </p>
+            </details>
+            <details>
+              <summary>Что с предзаказом?</summary>
+              <p>
+                Соберите корзину, затем выберите «К столику вместо доставки».
+                Демо сохранит блюда вместе с бронью в этой вкладке.
+              </p>
+            </details>
+            <details>
+              <summary>Есть аллергия?</summary>
+              <p>
+                Уточните состав блюда и способ приготовления у сотрудников кафе
+                до заказа.
+              </p>
+            </details>
           </div>
         </section>
         <section className="wrap split section reveal" id="about">

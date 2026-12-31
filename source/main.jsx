@@ -10,3 +10,4 @@ import '@fontsource/cormorant-garamond/latin-500.css';
 import './globals.css';
 import Home from './page';
 createRoot(document.getElementById('root')).render(<Home/>);
+import './v8.css';

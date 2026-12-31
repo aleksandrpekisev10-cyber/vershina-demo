@@ -1,57 +1,144 @@
 import React, { useState } from "react";
-import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ShoppingBag,
+  Menu,
+  ArrowUpRight,
+  ArrowLeft,
+  ArrowRight,
+} from "lucide-react";
 import { money, price } from "./catalog";
-export function Cover({ plan }) {
+const shots = ["room1.webp", "room0.webp", "hero.webp"];
+const stories = [
+  ["kebab", "С мангала", 1],
+  ["boat", "Из печи", 0],
+  ["salmon", "Рыбные блюда", 7],
+  ["greek", "Салаты", 4],
+  ["pasta", "Паста", 8],
+  ["pepperoni", "Пицца", 3],
+  ["khinkali", "Мясные блюда", 2],
+];
+export function Cover({ browse, cart, nav, qty }) {
+  const [frame, set] = useState(0),
+    start = React.useRef(0);
+  React.useEffect(() => {
+    const io = new IntersectionObserver(([e]) =>
+      document.body.classList.toggle("inside", !e.isIntersecting),
+    );
+    io.observe(document.querySelector(".panorama"));
+    return () => io.disconnect();
+  }, []);
   return (
-    <section className="stage">
-      <div className="mosaic">
-        <div className="tile welcome">
-          <img
-            src="./room0.webp"
-            alt="Визуализация зала"
-            fetchPriority="high"
-          />
-          <div>
-            <svg viewBox="0 0 124 48" fill="none" stroke="currentColor">
-              <path d="M1 43L31 14 43 23 62 2 82 25 94 14 123 43 M25 43 43 23M37 43 62 2 56 24 65 19 82 43 M82 25 99 43M43 43H78" />
-            </svg>
-            <small>КАФЕ · ДАВЫДОВО</small>
-            <h1>Вершина</h1>
-            <a href="#about">
-              О кафе <ArrowUpRight />
+    <>
+      <header className="mast">
+        <div className="wrap between">
+          <a href="#home" className="wordmark">
+            Вершина
+          </a>
+          <nav>
+            <a href="#menu" onClick={() => browse()}>
+              Меню
             </a>
+            <a href="#evening">Собрать вечер</a>
+            <a href="#delivery">Доставка</a>
+            <a href="#about">О кафе</a>
+            <a href="#contacts">Контакты</a>
+          </nav>
+          <div className="row">
+            <button aria-label={"Корзина, " + qty} onClick={cart}>
+              <ShoppingBag />
+              {qty > 0 && <b>{qty}</b>}
+            </button>
+            <a href="#hall">Выбрать столик</a>
+            <button className="hamb" aria-label="Навигация" onClick={nav}>
+              <Menu />
+            </button>
           </div>
-          <aside>
-            Советская, 53А <span>Демо · визуализация</span>
-          </aside>
         </div>
-        <a className="tile meal" href="#menu">
-          <img src="./hero.webp" alt="" />
-          <strong>Меню</strong>
-          <ArrowUpRight />
-        </a>
-        <button className="tile occasion" onClick={plan}>
-          <svg viewBox="0 0 108 57" fill="none" stroke="currentColor">
-            <path d="M6 48H102L95 53H13ZM14 48a40 40 0 0180 0M20 43Q24 20 48 13M50 8a4 4 0 118 0M41 56H67" />
-          </svg>
-          <strong>
+      </header>
+      <section
+        className="panorama"
+        onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          let dx = e.changedTouches[0].clientX - start.current;
+          if (Math.abs(dx) > 60) set((frame + (dx < 0 ? 1 : 2)) % 3);
+        }}
+      >
+        <img
+          key={frame}
+          src={"./" + shots[frame]}
+          alt="Демонстрационная иллюстрация кафе"
+          fetchPriority="high"
+        />
+        <div className="caption">
+          <small>КАФЕ В ДАВЫДОВО</small>
+          <h1>Вершина</h1>
+          <a href="#menu" className="meal" onClick={() => browse()}>
+            Смотреть меню <ArrowUpRight />
+          </a>
+        </div>
+        <div className="footage">
+          <span>Советская, 53А</span>
+          <div>
+            {shots.map((s, i) => (
+              <button
+                key={s}
+                onClick={() => set(i)}
+                aria-pressed={i === frame}
+                aria-label={"Кадр " + (i + 1)}
+              />
+            ))}
+          </div>
+          <span>Демо · визуализация</span>
+        </div>
+      </section>
+      <div className="story">
+        <div className="wrap">
+          {stories.slice(0, 3).map(([id, title, idx]) => (
+            <a href="#menu" key={id} onClick={() => browse(idx)}>
+              <div>
+                <img src={"./covers/" + id + ".webp"} alt="" />
+              </div>
+              <span>
+                {title}
+                <ArrowUpRight />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+export function Evening({ plan }) {
+  return (
+    <section id="evening">
+      <div className="party">
+        <div>
+          <small>ПОДБОР ПО БЮДЖЕТУ</small>
+          <h2>
             Соберите
             <br />
             <i>свой вечер</i>
-          </strong>
+          </h2>
+          <p>
+            Сколько вас за столом? Укажите бюджет и повод — подберём блюда на
+            всю компанию.
+          </p>
+          <button className="occasion" onClick={plan}>
+            Подобрать блюда <ArrowUpRight />
+          </button>
+        </div>
+        <button
+          className="paddle"
+          aria-label="Открыть подбор блюд"
+          onClick={plan}
+        >
+          <img loading="lazy" src="./paddle.webp" alt="Хачапури по-аджарски" />
           <span>
-            Подбор по бюджету <ArrowUpRight />
+            От 1 до 8<br />
+            гостей
           </span>
         </button>
-        <a className="tile reserve" href="#hall">
-          <img src="./room1.webp" alt="" />
-          <strong>
-            Выбрать
-            <br />
-            <i>столик</i>
-          </strong>
-          <ArrowUpRight />
-        </a>
       </div>
     </section>
   );
