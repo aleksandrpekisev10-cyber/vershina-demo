@@ -207,14 +207,14 @@ body {
   visibility: visible;
 }
 #evening {
-  background: #f2ebdf;
+  background: #f4efe4;
   padding: 5vw;
 }
 .party {
   width: min(100%, 1430px);
   margin: auto;
   position: relative;
-  background: linear-gradient(115deg, #344ad1, #164dae);
+  background: linear-gradient(115deg, #142620, #243e30);
   display: grid;
   grid-template-columns: 50% 50%;
   align-items: center;
@@ -226,8 +226,8 @@ body {
 .party small,
 .party .occasion,
 .paddle span {
-  background: #ffc2cb;
-  color: #241e34;
+  background: #eadac0;
+  color: #142620;
   font-weight: 700;
   border-radius: 99px;
   letter-spacing: 0.06em;
@@ -246,13 +246,13 @@ body {
 .party .occasion {
   display: inline-flex;
   border: 0;
-  background: #ff985b;
+  background: #f8efdf;
   padding: 15px 22px;
   gap: 14px;
   letter-spacing: 0;
 }
 .party .occasion:hover {
-  background: #ffbc74;
+  background: #d7e3ce;
 }
 .paddle {
   position: absolute;
@@ -265,7 +265,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(2px 24px 19px #06113e88);
+  filter: drop-shadow(2px 24px 19px #090e0988);
   transition: transform 0.65s;
 }
 .paddle:hover img {
@@ -596,3 +596,4 @@ form .btn,
   margin: 16px 0 0;
   font-size: 14px;
 }
+.party small {background:transparent;color:#eadac0;padding:0;letter-spacing:.18em}.paddle span{outline:1px solid #14262066; outline-offset:-5px}
