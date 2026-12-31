@@ -1,14 +1,15 @@
 {
   "private": true,
   "scripts": {
-    "build": "esbuild source/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name] --outfile=app.js"
+    "build": "esbuild source/main.jsx --bundle --external:./room.js --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name] --outfile=app.js && esbuild source/room.js --bundle --format=esm --minify --outfile=room.js"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "lucide-react": "1.31.0",
     "@fontsource/manrope": "6.0.0",
-    "@fontsource/cormorant-garamond": "6.0.1"
+    "@fontsource/cormorant-garamond": "6.0.1",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
